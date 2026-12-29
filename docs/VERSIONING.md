@@ -4,11 +4,15 @@ Stars! has a product version and a separate file format version.
 
 ## Product version
 
-`main` uses the original-style revision letters. The next release is
-`2.6k-x64`, tagged `v2.6k-x64`. Later releases advance the letter:
-`v2.6l-x64`, `v2.6m-x64`, and so on. Earlier tags (`v2.8.0`, `v2.8.1`,
-`v2.9.0`) remain historical releases. The former `2.8` maintenance branch
-is named `2.6j-linux`.
+`main` uses the original-style revision letters. All changes since the
+`2.6jrc3` reconstruction are 2.6k, released as `2.6k-x64` (tag
+`v2.6k-x64`). The build scripts advance the letter after a tag:
+`v2.6l-x64`, `v2.6m-x64`, and so on.
+
+2.8 and 2.9 were working names for parts of 2.6k and are no longer used.
+Their tags (`v2.8.0`, `v2.8.1`, `v2.9.0`) stay in git, and
+`cmake/version.cmake` counts builds from `v2.9.0` where there is no
+lettered tag.
 
 `cmake/version.cmake` generates `<build>/generated/version.h` on every build.
 `STARS_VERSION_STRING` is the exact product version; `STARS_VERSION_DISPLAY`
@@ -42,8 +46,7 @@ git push origin v2.6k-x64
 
 The release workflow checks that the tag builds the exact version string
 `2.6k-x64` and publishes the Windows executable, help file and Linux host.
-Every push to `main` updates the rolling `latest` prerelease. The legacy
-tags and the `2.6j-linux` branch remain available.
+Every push to `main` updates the rolling `latest` prerelease.
 
 ## File format version
 

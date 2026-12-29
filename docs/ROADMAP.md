@@ -1,11 +1,11 @@
 # Roadmap
 
 The `2.6jrc3` tag is the faithful reconstruction, original bugs included, and
-the `2.6j` branch keeps it. The historical 2.8 release (tag `v2.8.0`) is
-maintained on `2.6j-linux`. The 2.9 release (tag `v2.9.0`) completed the
-host split; `main` now builds toward `2.6k-x64`.
+the `2.6j` branch keeps it. Everything since is 2.6k, developed on `main`
+and released as `v2.6k-x64`. The `2.6j-linux` branch maintains the version
+from before the host split.
 
-## Core, UI and host split (released under 2.9)
+## Core, UI and host split (done)
 
 Split the game into separate builds so the host can run on Linux:
 
@@ -42,16 +42,16 @@ it reads the `stars.ini` settings a host uses, so TotalHost can run it
 instead of `stars.exe` under Wine ([TOTALHOST.md](TOTALHOST.md)).
 
 The release workflow publishes `stars-host-linux-x64.tar.gz`, linked
-statically, beside `stars.exe`. 2.9.0 is released (tag `v2.9.0`).
+statically, beside `stars.exe`.
 
-The 2.8 reproduce-first items (5.3 below) still apply; fix them on `main`
+The reproduce-first items (5.3 below) still apply; fix them on `main`
 and cherry-pick to `2.6j-linux`.
 
-## 2.8 (released)
+## Native port and bug fixes
 
 Work proceeded in this order:
 
-1. Native regression baseline and 2.8 repository rules (done).
+1. Native regression baseline and repository rules (done).
 2. Product versioning from git tags and build numbers (done).
 3. Reverting the Win16 parity emulation, one commit each (done).
 4. Replacing the `win16defines.h` shims with native Win32 code, one group at
@@ -73,8 +73,8 @@ Every fix follows the same steps, in one commit:
    changes), update the bug's entry in [KNOWN-BUGS.md](KNOWN-BUGS.md), and
    update its row below.
 
-Fixes apply whenever a 2.8 host generates the turn; there is no rules option.
-File records don't change, so a 2.8 host can take over a 2.6j game; 2.8
+Fixes apply whenever a 2.6k host generates the turn; there is no rules option.
+File records don't change, so a 2.6k host can take over a 2.6j game; 2.6k
 writes file version 2.84, which 2.6j refuses.
 
 The balance items in [KNOWN-BUGS.md](KNOWN-BUGS.md) (chaff, battle board
@@ -89,8 +89,8 @@ Ported the acutest setup from the earlier `stars-decompile` effort; see
 [tests/unit/README.md](../tests/unit/README.md). The game sources build once
 as the `stars_core` and `stars_ui` object libraries, linked into `stars.exe`
 and into one acutest executable per `tests/unit/test_<file>.c`. CTest runs
-the tests under Wine (`make test-unit`, and the unit-test CI workflow); 2.9
-also builds those that need no windows natively (`make test-host`). Acutest
+the tests under Wine (`make test-unit`, and the unit-test CI workflow);
+those that need no windows also build natively (`make test-host`). Acutest
 runs each test in its own process, so tests start from fresh globals.
 
 - Function tests call one function with crafted inputs.
@@ -142,7 +142,7 @@ other the serial-unlocked shareware), which can point at causes.
 | Sappers fail to close to range 2 | `DpFromPtokBrcToBrc` move scoring | open |
 | WP0 pop reload ignored | pending drops vs colonize task | open |
 | Crash Stars | base-design indices in battle and minefield damage; TotalHost's warning points at a fleet refuelling at the last player's 10th base design ([TOTALHOST.md](TOTALHOST.md)). `FuelFleets` indexes base designs correctly, and the AI's `isb + 2` upgrade check in `aiutil.c` stays within the ten slots | open |
-| Starbase friendly fire | `CplrBattle` attack masks (already changed by the native repair) | not reproduced in 2.8 (`test_battle.c`) |
+| Starbase friendly fire | `CplrBattle` attack masks (already changed by the native repair) | not reproduced in 2.6k (`test_battle.c`) |
 | VCR shields and point of view | `RegenShield`, `UpdateShdefCost` use of `idPlayer` | open |
 | Stargate mineral transmutation | the 2.70i notes list "Fixed mineral transmutation bug when unloading for stargate jumps"; 26JFIN.txt's copy of that list omits it. Check `FStargateJump`'s cargo unloading. `MoveFleets` unloads each mineral into the same type on the source planet before the jump, and `FStargateJump` doesn't touch cargo | open |
 

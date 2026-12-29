@@ -99,7 +99,7 @@ static void test_FWriteDataFile_claim_adjuster_sees_only_habitat(void) {
     TEST_CHECK(rgplr[1].pctResearch == 0 && rgplr[1].lResLastYear == 0 && rgplr[1].pctIdealGrowth == 0);
 }
 
-// File format version: 2.8 writes 2.84, which 2.6j and 2.7 refuse, and still
+// File format version: 2.6k writes 2.84, which 2.6j and 2.7 refuse, and still
 // reads their 2.83 files. Later versions are refused.
 static int16_t FSetHostVersion(int16_t verMinor) {
     char  szFile[MAX_PATH];

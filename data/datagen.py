@@ -27,7 +27,7 @@ static assertion. Only tables that define an enum have a name per entry.
 
 An entry's position in its file is its enum value. Code uses the names, but
 saved ship designs store hull and part numbers, so the parts files are
-append-only: reordering or removing an entry would load 2.6j and 2.8 designs
+append-only: reordering or removing an entry would load 2.6j and 2.6k designs
 with the wrong parts. The regression's checkpoints hold such designs and
 would show it. Code that uses a renamed entry's old name no longer compiles.
 

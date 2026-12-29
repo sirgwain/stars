@@ -3,8 +3,8 @@
 TotalHost (Rick Steeves) is a
 web host for Stars! games. Because it can't change `stars.exe`, it rewrites
 the game's files to fix or block known bugs and exploits. This page lists
-what it changes, says whether 2.8 already handles each item, and suggests
-what 2.8 could take from it. Entries are cross-referenced to
+what it changes, says whether 2.6k already handles each item, and suggests
+what 2.6k could take from it. Entries are cross-referenced to
 [KNOWN-BUGS.md](KNOWN-BUGS.md) and [ROADMAP.md](ROADMAP.md), step 5.
 
 Read from a local clone at commit `ca05ede`. The newer copy is
@@ -24,7 +24,7 @@ against them.
 
 ## Summary
 
-| TotalHost item | File | What it rewrites | 2.8 status |
+| TotalHost item | File | What it rewrites | 2.6k status |
 | --- | --- | --- | --- |
 | Mystery Trader knowledge | `.m` | MT "met" mask cut down to the file's player; MT item cleared | fixed |
 | Minefield knowledge | `.m` | minefield "seen by" mask cut down to the file's player | fixed |
@@ -48,7 +48,7 @@ other players. Each `rtThing` record (type 43 in TotalHost's numbering) is
 written whole by `FWriteDataFile` (`save.c`): `WriteRt(rtThing, 18, lpth)`.
 The per-player bitmasks in it therefore go to every player who can see the
 object, though the client uses only its own bit. The original wrote them;
-2.8 doesn't (below).
+2.6k doesn't (below).
 
 | Object | Field (`structs.h`) | Offset in the record | What it leaks | TotalHost |
 | --- | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ use of `tht.grbitTrader` was found.
 TotalHost doesn't check whether the file player's bit was set: if it was, it
 writes back just that bit; if not, it writes 0.
 
-**2.8:** when `FWriteDataFile` writes a player's file
+**2.6k:** when `FWriteDataFile` writes a player's file
 (`iPlayer != iplrNone`), it writes a copy of the `THING` with each mask
 ANDed with `1 << iPlayer` and `tht.grbitTrader` cleared; the `.hst` keeps
 everything. That covers what StarsClean does, plus `thm.grbitPlrNow`. The
@@ -81,30 +81,30 @@ change; only the turn files' thing records do (`tests/unit/test_save.c`).
 StarsClean also resets every full-detail (`det == detAll`) record of
 another player, bytes 8–111, to Humanoid defaults, and zeroes its
 relations; for a CA player it keeps the habitat bytes (16–24). This is the
-Claim Adjuster leak already fixed in 2.8 (`FWriteDataFile` writes a
+Claim Adjuster leak already fixed in 2.6k (`FWriteDataFile` writes a
 full-detail copy with only the habitat filled in; see `CHANGELOG.md`).
 Nothing left to take.
 
 ## Order files (`.x`): exploit blocking
 
-StarsFix edits the player's orders before the host sees them. 2.8 can fix
+StarsFix edits the player's orders before the host sees them. 2.6k can fix
 the cause in turn generation instead, so these only point at causes and
 show how the exploits are carried out.
 
-### Already fixed in 2.8
+### Already fixed in 2.6k
 
 - **Cheap Colonizer** (design blocks 26/27): a slot with category
-  `0x1000`, item 0, count 0 gets its category zeroed. 2.8 fixed the host
+  `0x1000`, item 0, count 0 gets its category zeroed. 2.6k fixed the host
   check (`SatisfyOrders` needs `cItem > 0`), so a doctored design gets
   nothing.
 - **Space Dock armor overflow** (design blocks): a Space Dock (hull 33) with
   more than 21 Superlatanium and armor ≥ 49518 has the count set to 21 and
-  armor recomputed as `250 + 1500*21/2` plus 65 per Croby/Langston. 2.8
+  armor recomputed as `250 + 1500*21/2` plus 65 per Croby/Langston. 2.6k
   fixed the overflow in `UpdateShdefCost`, which removes the need to cap.
 - **SS Pop Steal** (waypoint change block 5): a transport order with a
   population action at a planet the player doesn't own, from a fleet with a
   Robber Baron, gets bytes 18–19 (the population action and amount)
-  cleared. 2.8 refuses the load in `SatisfyOrders` and sends the
+  cleared. 2.6k refuses the load in `SatisfyOrders` and sends the
   "attempt was unsuccessful" message.
 
 ### Starbase Friendly Fire: fixed by the native repair
@@ -118,9 +118,9 @@ starbase's attack-player case indexed `rggrfAttack` with uninitialized
 `tests/unit/test_battle.c` gives a starbase's default plan one target, with
 a friend and the target in orbit, for every order of three players: the
 starbase attacks only its target and nobody fires on the friend.
-TotalHost's workaround isn't needed with 2.8.
+TotalHost's workaround isn't needed with 2.6k.
 
-### Cheap Starbase: fixed in 2.8
+### Cheap Starbase: fixed in 2.6k
 
 How it works, from StarsFix: the `.hst` pass records production queues
 (block 28: `cItem`, `iItem`, `grobj`, `pct`). On the `.x` pass, a design
@@ -131,12 +131,12 @@ naming an edited base design is also warned.
 
 This matches KNOWN-BUGS.md: `PROD.pct` keeps the work done on the old
 design, and the queued-design checks in `ship.c` only guard planets that
-already have a starbase. **2.8:** `FRunLogRecord`'s design-change record clears the
+already have a starbase. **2.6k:** `FRunLogRecord`'s design-change record clears the
 partial progress of every queued item of that design, ship or starbase,
 on all the player's planets. That also covers deleting and recreating a
 design.
 
-### Mineral Upload: fixed in 2.8
+### Mineral Upload: fixed in 2.6k
 
 Manual transfer blocks 1, 2 and 25 (small, medium and large amounts): for
 transfers from the player's planet to another player's fleet, StarsFix sums
@@ -148,11 +148,11 @@ still lose minerals.
 
 The host replays the transfer in `FRunLogRecord`: it takes the cargo from
 the source, then delivers it through `ChgCargo`, which caps at free hold
-space; the rest was destroyed. **2.8:** what doesn't fit goes back to the
+space; the rest was destroyed. **2.6k:** what doesn't fit goes back to the
 source, which fixes it without blocking legal transfers (see
 KNOWN-BUGS.md).
 
-### 32k Merge: fixed in 2.8
+### 32k Merge: fixed in 2.6k
 
 - Waypoint merge (block 5, task 4, target a fleet): if any design's
   combined count would pass 32767, the task is cleared (low nibble of byte
@@ -164,7 +164,7 @@ The cause is in ROADMAP 5.2: `Merge2Fleets` adds into `int16_t rgcsh` with
 no limit. TotalHost's split (fix the waypoint path, trust the manual path)
 suggests the client's merge dialog already caps and the host's waypoint
 merge doesn't. In fact the manual merge (`FFleetMergeAll`) clamped the
-count to 32766 and lost the rest. **2.8:** `Merge2Fleets` moves only the
+count to 32766 and lost the rest. **2.6k:** `Merge2Fleets` moves only the
 ships that fit, and `FFleetMergeAll` leaves out a fleet that wouldn't fit.
 
 ### 10th starbase design: warning only
@@ -217,17 +217,17 @@ So the checksum covers bytes that aren't in the file. This explains the
 "shorter name" reports and why not every short-name save is affected: the
 old name has to have been longer at the same position.
 
-**2.8:** fixed in `IRaceChecksum`, which now checksums a copy with the
+**2.6k:** fixed in `IRaceChecksum`, which now checksums a copy with the
 names zeroed after their terminators, so the editor and every other caller
 agree with what `ReadRtPlr` loads (`tests/unit/test_race.c`). The file
-format and checksum algorithm are unchanged, so races saved by 2.8 load in
+format and checksum algorithm are unchanged, so races saved by 2.6k load in
 2.6j. Files already saved with a bad checksum are still rejected:
 TotalHost's repair just recomputes the checksum, which is also all a
 tamperer would need.
 
 ## Other TotalHost features (not game fixes)
 
-These aren't fixes for 2.8 but explain other things TotalHost writes:
+These aren't fixes for 2.6k but explain other things TotalHost writes:
 
 - `checkSerials`: compares the serial/hardware block (type 9) across a
   game's `.x` files and flags the same serial on different hardware. The

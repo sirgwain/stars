@@ -11,8 +11,8 @@ The original 2.6jrc3 stars.exe included ~1MB of debug symbols with function name
 - `2.6j` (tag `2.6jrc3`): the faithful reconstruction, original bugs
   included. It matches the original game turn for turn in the fixed-seed
   regression.
-- `2.6j-linux` (historical tag `v2.8.0`): the former 2.8 line, bug fixes only. It fixes
-  original bugs and replaces the Win16 shims with native code. It reads
+- `2.6j-linux`: maintenance branch from before the host split, bug fixes
+  only. It fixes original bugs and replaces the Win16 shims with native code. It reads
   2.6j files and writes the same formats, marked as version 2.84 so that
   2.6j doesn't load them.
 - `main`: the `2.6k-x64` line. The core, UI and host split lets the host
@@ -125,7 +125,7 @@ main builds remain available as workflow artifacts.
 
 Pushing a version tag (for example `v2.6k-x64`) builds that tag's source, checks
 that it reports exactly that version, and publishes a release with the same
-files (the historical 2.8 tags have no `stars-host`). Other tags (such as `2.6jrc3`) publish releases named after the
+files. Other tags (such as `2.6jrc3`) publish releases named after the
 tag. The rolling `latest` tag is excluded. See
 [versioning](docs/VERSIONING.md) for how build numbers are derived:
 

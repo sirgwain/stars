@@ -8,17 +8,17 @@ reconstruction is finished: it is tagged `2.6jrc3` and kept on the `2.6j`
 branch, which still follows the reconstruction rules in its own `AGENTS.md`
 (`git show 2.6j:AGENTS.md`).
 
-The historical 2.8 release (tag `v2.8.0`) fixes the original's bugs and
-turns the Win16 shims into native Win32 code, while staying a game that
-plays like 2.6j and reads its files. Its maintenance branch is now
-`2.6j-linux`. `main` is the `2.6k-x64` line, which splits the game into
-core, UI and host builds so the host can run on Linux; see
-`docs/ROADMAP.md`. These rules carry over from 2.8.
+All work since then is 2.6k, on `main`. It fixes the original's bugs, turns
+the Win16 shims into native Win32 code and splits the game into core, UI and
+host builds so the host can run on Linux, while staying a game that plays
+like 2.6j and reads its files; see `docs/ROADMAP.md`. The `2.6j-linux`
+branch maintains the version from before the split. Don't use the old
+working names 2.8 and 2.9 in docs, comments or commits.
 
 When goals conflict, apply them in this order:
 
 1. **Compatibility:** save, turn, history and race files from Stars!
-   2.6j/2.7 (file format version 2.83) stay readable. 2.8 writes version
+   2.6j/2.7 (file format version 2.83) stay readable. 2.6k writes version
    2.84, which 2.6j/2.7 refuse, so newer files are for the native builds only. On-disk
    formats and record sizes do not change.
 2. **Behavior:** game behavior changes only on purpose. Each intentional
@@ -52,7 +52,7 @@ When goals conflict, apply them in this order:
   commit message, add a `CHANGELOG.md` entry, and update or remove its entry
   in `docs/KNOWN-BUGS.md`, `docs/WIN16-PARITY.md` or `docs/ROADMAP.md`.
 - A fix that changes turn generation changes host results; note it in
-  `CHANGELOG.md`. A 2.8 host can still pick up a game from 2.6j files, so
+  `CHANGELOG.md`. A 2.6k host can still pick up a game from 2.6j files, so
   a fix must work on state written by 2.6j.
 - Regenerate the native baseline in the same commit (see Verification) and
   state which scenarios moved and from which turn.
@@ -113,7 +113,7 @@ When goals conflict, apply them in this order:
 - The product version comes from git: release tags on `main` are
   `v2.6<letter>-x64` (`v2.6k-x64`), and builds between tags are numbered
   from the last tag. CMake generates `version.h`; see `docs/VERSIONING.md`.
-- The file format version written to saves is separate: 2.84. 2.8 reads
+- The file format version written to saves is separate: 2.84. 2.6k reads
   2.49 through 2.84.
 
 ## Reference material
