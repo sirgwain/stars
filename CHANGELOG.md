@@ -1,10 +1,25 @@
 # Changelog
 
 Changes from the original Stars! 2.6jrc3 (tag `2.6jrc3`, branch `2.6j`).
-Entries marked **host results** change turn generation, so a 2.8 host can
+Entries marked **host results** change turn generation, so a 2.6k host can
 produce different results from a 2.6j host for the same turn.
 
 ## Unreleased
+
+### Fixed
+
+- Opening the Ship Design Filter menu could crash the game with nine or
+  more designs (`ExecuteButton`, issue #10). The reconstruction gave the
+  menu arrays 12 entries; they hold 20 again, as in Stars! 2.6jrc3, which
+  doesn't have this bug. Turn generation and file formats are unchanged.
+- Minefields: when a mine hit destroys some of a fleet's ships, only their
+  share of the cargo becomes salvage, and the surviving ships keep the rest
+  (`FTravelThroughMineFields`). Stars! 2.6jrc3 and 2.6jrc4 dropped all of
+  the survivors' Ironium, Boranium and Germanium and lost the destroyed
+  ships' share. A hit that destroys the whole fleet is unchanged.
+  **Host results.**
+
+## 2.6k-x64 (2026-10-28)
 
 ### Added
 
@@ -31,18 +46,40 @@ produce different results from a 2.6j host for the same turn.
   the focus, so the panes and lists scroll where the player points, as with
   Windows 10's "scroll inactive windows" setting. A drop-down list the player
   only points at ignores the wheel, so it can't change an order by accident.
+- `stars-host`, the game's host without windows, for Windows, Linux and
+  macOS. It takes `stars.exe`'s host command line (`-a`, `-g`, `-b`, `-t`,
+  `-v`, `-s`, `-p`, `-l`) and generates the same turns where `long double`
+  is x87 extended precision (x86-64; on Apple silicon, an x86_64 build run
+  by Rosetta). Messages go to stderr; it never waits for a player.
+  `stars-host --version` prints its version, which names its platform
+  (`2.6k-linux-x64`, `2.6k-macos-x64`); the Windows build is `2.6k-x64`.
+  It writes the universe, planet and fleet dumps (`-dm`, `-dp`, `-df`) as
+  `stars.exe` does, and `--ini <file>` reads the `stars.ini` settings a
+  host uses (`[Files] Logging`; `[Misc] DefaultPassword`, `NewReports`,
+  `NoHostNames`, `Backups`).
+- Product version from git tags and build numbers, stored in a
+  `VERSIONINFO` resource. It is shown as `2.6k-x64` (or
+  `2.6k-x64 (2.6k-x64-dev.N+gSHA)` for development builds) in the About box,
+  splash screen and report headers. The save-file format version is
+  separate (see Changed). See [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ### Changed
 
-- The next product release uses the original-style name `2.6k-x64` and tag
-  `v2.6k-x64`; later releases advance the letter. The former `2.8` branch
-  is named `2.6j-linux`. File version 2.84 and game behavior are unchanged.
 - The game's text and static data are now built from source files rather
   than checked-in C tables: the strings, messages, tutorial and planet names
   from `text/*.txt`, and the hulls, parts, starting designs, predefined and
   AI races, default battle plans and the AI's designs, part preferences and
   research orders from `data/**/*.yaml`. Building needs Python 3 and PyYAML.
   The text, data, turns and files are unchanged.
+- Removed serial number requirement and various cheater checks during turn
+  generation. Still writing empty serial bytes in place of old rgbConfig/lSerial
+  in rtlog records for backwards compatibility with tools that load it.
+- Files written by 2.6k (games, turns, orders, histories and races) carry
+  file format version 2.84 instead of 2.83, so Stars! 2.6j and 2.7 refuse
+  them. 2.6k still loads 2.6j and 2.7 files, so a 2.6k host can take over a
+  2.6j game. The records are unchanged (`WriteBOF`). Opening a file from a
+  later version now says it is newer; the original called 2.84 files older
+  (`FOpenFile`).
 
 ### Fixed
 
@@ -89,66 +126,10 @@ produce different results from a 2.6j host for the same turn.
   while a redraw is still pending (`ScrollScanner`), as after a wheel zoom
   followed at once by a trackpad scroll. The original drew the pending
   area at the new position and then scrolled it with the rest.
-
-## 2.9.0 (2026-10-05)
-
-### Added
-
-- `stars-host`, the game's host without windows, for Windows, Linux and
-  macOS. It takes `stars.exe`'s host command line (`-a`, `-g`, `-b`, `-t`,
-  `-v`, `-s`, `-p`, `-l`) and generates the same turns where `long double`
-  is x87 extended precision (x86-64; on Apple silicon, an x86_64 build run
-  by Rosetta). Messages go to stderr; it never waits for a player.
-  `stars-host --version` prints its version, which names its platform
-  (`2.9 linux-x64`, `2.9 macos-x64`); the Windows build keeps `2.9x64`.
-  It writes the universe, planet and fleet dumps (`-dm`, `-dp`, `-df`) as
-  `stars.exe` does, and `--ini <file>` reads the `stars.ini` settings a
-  host uses (`[Files] Logging`; `[Misc] DefaultPassword`, `NewReports`,
-  `NoHostNames`, `Backups`).
-
-### Fixed
-
 - Creating a universe from a definition file no longer writes the race
   file's path past the end of a 16-byte name buffer (`FWasRaceFile`). Only
   the file name is kept, as the race dialogs keep it. Results are unchanged;
   macOS stopped the program at the overrun.
-
-## 2.8.1
-
-### Changed
-
-- Removed serial number requirement and various cheater checks during turn
-  generation. Still writing empty serial bytes in place of old rgbConfig/lSerial
-  in rtlog records for backwards compatibility with tools that load it.
-
-### Fixed
-
-- Patch releases now display `Version 2.8.1x64` instead of
-  `Version 2.8x64 (2.8.1)` (`SzVersion`, `cmake/version.cmake`). Initial
-  releases still omit `.0`, and development builds retain their full version.
-
-## 2.8.0 (2026-10-04)
-
-### Changed
-
-- Files written by 2.8 (games, turns, orders, histories and races) carry
-  file format version 2.84 instead of 2.83, so Stars! 2.6j and 2.7 refuse
-  them. 2.8 still loads 2.6j and 2.7 files, so a 2.8 host can take over a
-  2.6j game. The records are unchanged (`WriteBOF`). Opening a file from a
-  later version now says it is newer; the original called 2.84 files older
-  (`FOpenFile`).
-
-### Added
-
-- Product version from git tags and build numbers, stored in a
-  `VERSIONINFO` resource. It is shown as `Version 2.8x64` (or
-  `2.8x64 (2.8.1-dev.N+gSHA)` between releases) in the About box, splash
-  screen and report headers, marking the 64-bit Win32 build.
-  The save-file format version is separate (see Changed). See
-  [docs/VERSIONING.md](docs/VERSIONING.md).
-
-### Fixed
-
 - Macinti AI: deciding whether to build mine layers no longer reads past
   the start of its design list when it has no miner design; a missing design
   counts as zero ships (`DoMacintiAiTurn`). **Host results.**

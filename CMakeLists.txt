@@ -21,8 +21,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # The game: rules, turn generation, AI and file I/O. A source file belongs
 # here only if the command-line host needs it; Windows dialogs and drawing go
-# in STARS_UI_SOURCES. Some of these files still hold UI functions; the 2.9
-# split moves those out (docs/ROADMAP.md).
+# in STARS_UI_SOURCES. See docs/ROADMAP.md.
 set(STARS_CORE_SOURCES
     ai.c ai2.c ai3.c ai4.c aiutil.c battle.c build.c create.c file.c globals.c
     log.c memory.c mine.c msg.c native.c parts.c planet.c produce.c race.c

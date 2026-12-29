@@ -348,13 +348,14 @@ int16_t FIsButtonDown(ToolbarButton itb) {
 }
 
 void ExecuteButton(ToolbarButton itb, int16_t fDown) {
+    enum { cshMax = sizeof(rgshdef) / sizeof(rgshdef[0]), cScanMenuMax = 4 + cshMax }; // Three commands and a separator precede the designs.
     uint16_t grbitNew;
     POINT16  pt;
-    char    *rgszScan[12];
+    char    *rgszScan[cScanMenuMax];
     int16_t  c;
     int16_t  i;
     uint16_t grbit;
-    int32_t  rgid[12];
+    int32_t  rgid[cScanMenuMax];
     int16_t  iSel;
     uint16_t grbitSh;
     int16_t  ish;
@@ -458,7 +459,7 @@ void ExecuteButton(ToolbarButton itb, int16_t fDown) {
         rgszScan[c++] = &szWork[200];
         ish = 0;
         grbitSh = 1;
-        while (ish < 16) {
+        while (ish < cshMax) {
             if (!rgshdef[ish].fFree) {
                 rgid[c] = (uint32_t)((grbitSh & grbitScanShip) != 0);
                 rgszScan[c++] = rgshdef[ish].hul.szClass;
@@ -483,7 +484,7 @@ void ExecuteButton(ToolbarButton itb, int16_t fDown) {
                 goto LInvalS;
         } else {
             iSel -= 4;
-            for (ish = 0; ish < 16; ish++) {
+            for (ish = 0; ish < cshMax; ish++) {
                 if (!rgshdef[ish].fFree) {
                     iSel--;
                     if (iSel < 0)

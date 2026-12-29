@@ -1920,7 +1920,13 @@ LHitSkip1:
                 if (lpthSalvage == lpthMac) {
                     lpthSalvage = NULL;
                 }
-                DropSalvage(&lpthSalvage, lpfl->rgwtMin, flSrc.iplr, &ptAct);
+                /* Only the dead ships' cargo becomes salvage. The original
+                   passed lpfl->rgwtMin, the survivors' cargo once *lpfl =
+                   flSrc, so a partial loss emptied the survivors' minerals
+                   and the dead ships' share, moved into flDead, vanished.
+                   With no survivors there was no transfer, and the fleet's
+                   cargo is the dead ships'. */
+                DropSalvage(&lpthSalvage, cshDead != csh ? flDead.rgwtMin : lpfl->rgwtMin, flSrc.iplr, &ptAct);
             }
             d2Closest = 100000000;
             lpth = lpThings;

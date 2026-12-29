@@ -27,7 +27,7 @@ jobs:
 
       # WineHQ's current stable Wine, not Ubuntu 24.04's 9.0: under Wine 9.0
       # the shift-click after the QuikLoad popup menu (2406, page 21) adds no
-      # waypoint, at v2.8.0 too. The tutorial passes under Wine 11.
+      # waypoint, before the host split too. The tutorial passes under Wine 11.
       - name: Install Wine, MinGW and virtual display
         run: |
           sudo dpkg --add-architecture i386
