@@ -59,21 +59,6 @@ WaitDialog(title, seconds := 10) {
     }
 }
 
-; SendModifier presses or releases Shift, Ctrl or Alt and waits until Wine
-; reports the new state. Under Xvfb, Wine can deliver a click before the
-; key event that preceded it, so the game saw shift-clicks as plain clicks
-; and the next plain click as a shift-click.
-SendModifier(modifier, down) {
-    static vks := Map("Shift", 0x10, "Ctrl", 0x11, "Alt", 0x12)
-    SendEvent "{" modifier (down ? " down}" : " up}")
-    deadline := A_TickCount + 2000
-    while ((DllCall("GetAsyncKeyState", "int", vks[modifier], "short") & 0x8000) != 0) != down {
-        if A_TickCount > deadline
-            throw Error(modifier (down ? " did not go down" : " did not come up"))
-        Sleep 10
-    }
-}
-
 ; ClickControl clicks an initialized, visible and enabled control by HWND.
 ClickControl(control, modifier := "") {
     control := Integer(control)
@@ -85,13 +70,13 @@ ClickControl(control, modifier := "") {
         throw Error("Cannot activate control's window")
     try {
         if modifier != "" {
-            SendModifier(modifier, true)
+            SendEvent "{" modifier " down}"
             Sleep 50
         }
         ControlClick control
     } finally {
         if modifier != ""
-            SendModifier(modifier, false)
+            SendEvent "{" modifier " up}"
     }
     Sleep 100
     ReadState()
@@ -179,17 +164,23 @@ ClickPoint(hwnd, x, y, modifier := "", button := "Left", count := 1) {
     hit := DllCall("WindowFromPoint", "int64", NumGet(hitPoint, 0, "int64"), "ptr")
     if hit != Integer(hwnd) && !DllCall("IsChild", "ptr", Integer(hwnd), "ptr", hit)
         throw Error("Click target is covered: " WinGetClass(hit) " " WinGetTitle(hit))
+    ; Move before pressing the modifier. When the pointer enters a window, X11
+    ; reports the keys held on the real keyboard, and Wine then releases a
+    ; modifier that only SendEvent pressed.
+    MouseMove point[1], point[2], 0
+    if modifier != ""
+        Sleep 50
     try {
         if modifier != "" {
-            SendModifier(modifier, true)
+            SendEvent "{" modifier " down}"
             Sleep 50
         }
-        MouseClick button, point[1], point[2], count, 0
+        MouseClick button, , , count
         if modifier != ""
             Sleep 100
     } finally {
         if modifier != ""
-            SendModifier(modifier, false)
+            SendEvent "{" modifier " up}"
     }
     Sleep 50
     ReadState()

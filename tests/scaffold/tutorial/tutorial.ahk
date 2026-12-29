@@ -82,7 +82,7 @@ try {
         CheckDialogs()
         after := ReadState()
         LogEvent("end", StepName)
-        LogEvent("state-after", "sel=" after["selection"] " scan=" after.Get("scanSelection", "?") " shift=" after.Get("keyShift", "?"))
+        LogEvent("state-after", "sel=" after["selection"] " scan=" after.Get("scanSelection", "?") " click=" after.Get("scannerClick", "?"))
         FileOpen(Artifacts "\last-state.txt", "w", "UTF-8-RAW").Write(WinGetText(StateHwnd))
         if before = after["turn"] "|" after["page"] "|" after["bold"] "|" after["selection"] "|" after["message"] {
             ; Some instruction sequences need several UI actions; their handlers
