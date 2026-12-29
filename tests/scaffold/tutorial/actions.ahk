@@ -165,18 +165,23 @@ ClickPoint(hwnd, x, y, modifier := "", button := "Left", count := 1) {
     if hit != Integer(hwnd) && !DllCall("IsChild", "ptr", Integer(hwnd), "ptr", hit)
         throw Error("Click target is covered: " WinGetClass(hit) " " WinGetTitle(hit))
     try {
-        if modifier != "" {
-            ; Move before pressing the modifier. When the pointer enters a
-            ; window, X11 reports the keys held on the real keyboard, and Wine
-            ; then releases a modifier that only SendEvent pressed.
-            MouseMove point[1], point[2], 0
-            Sleep 50
+        if modifier = ""
+            MouseClick button, point[1], point[2], count, 0
+        else {
+            ; Under X11 every pointer move, even to the same place, makes Wine
+            ; release a modifier that only SendEvent pressed, so move first and
+            ; click without coordinates. A move also reports the position it
+            ; started from, which can put the pointer back; the second move
+            ; starts at the target.
+            Loop 2 {
+                MouseMove point[1], point[2], 0
+                Sleep 50
+            }
             SendEvent "{" modifier " down}"
             Sleep 50
-        }
-        MouseClick button, point[1], point[2], count, 0
-        if modifier != ""
+            MouseClick button, , , count
             Sleep 100
+        }
     } finally {
         if modifier != ""
             SendEvent "{" modifier " up}"
