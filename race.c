@@ -462,7 +462,7 @@ void DrawRace2(HWND hwnd, HDC hdc, int16_t iDraw) {
     int16_t iPit;
     int16_t bt;
     int16_t iMax;
-    char    szT[32];
+    char    szT[100];
     int16_t dy;
     int16_t iMin;
     int16_t bkMode;

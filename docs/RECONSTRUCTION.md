@@ -92,7 +92,8 @@ labels, switches and IR under `reference/`.
   blocks (209 functions). They stay declared at the top of each function.
   Where blocks declare the same array with different sizes, the merged one
   needs the largest: `ExecuteButton`'s `rgszScan` and `rgid` have 20 entries
-  for the ship design filter menu, 12 or 9 for the others.
+  for the ship design filter menu, 12 or 9 for the others, and
+  `DrawRace2`'s `szT` has 100 bytes for the habitability text, 32 elsewhere.
 - **Return shape:** some procedures `return` from each case where the original
   `break`s to a shared `return 0` (for example `FrameWndProc` and
   `PopupWndProc`).
