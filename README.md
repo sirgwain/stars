@@ -133,7 +133,8 @@ git push origin v2.6k-x64
 ```
 
 Pull requests build and run the complete tutorial and the unfinished-turn
-rejection check under Wine/Xvfb. Diagnostic reports are retained even on failure.
+rejection check under Wine without a display. Diagnostic reports are retained
+even on failure.
 The tutorial uses the same Release preset as the published builds, with the
 read-only test observer enabled. The native regression workflow also builds in
 Release mode on pull requests and main pushes, comparing

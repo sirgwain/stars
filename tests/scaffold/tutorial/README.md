@@ -26,13 +26,15 @@ make tutorial-reject TUTORIAL_ARGS='--build-preset mingw-release'
 
 This uses `dist/tutorial-release-build/bin/stars.exe` and records the selected preset in `metadata.json`. The observer option defaults to OFF for normal builds. `--exe PATH` accepts a prebuilt executable with that option enabled. Each run copies the executable and scripts into a fresh directory and uses its own Wine prefix, INI settings and game files. Wine prefixes are created under `/tmp/stars-tutorial-*`, outside the repository so Wine’s filesystem symlinks are not scanned by workspace tools. The absolute prefix path is printed at startup and recorded as `wine_prefix` in `metadata.json`. The original registration and game files are never modified.
 
-Linux runs need an X11 display. For unattended runs:
+By default nothing appears on screen: the runner selects Wine's `null` display driver, which opens no windows and keeps the mouse and keyboard inside Wine, so the computer stays usable and Linux needs no X server. To watch a run, or to get screenshots, use a real display:
 
 ```sh
-xvfb-run -a -s '-screen 0 1600x1200x24' make tutorial
+make tutorial TUTORIAL_ARGS=--show
 ```
 
-The virtual Wine desktop is 1600×1200. The game occupies 1280×960, and the tutor sits beside it so it cannot intercept scanner clicks. macOS Wine can execute the controls and gestures, but its GDI screen capture can return blank images. The suite logs that limitation instead of saving misleading screenshots or failing an otherwise valid walkthrough.
+With `--show` the run takes over the mouse and keyboard. On Linux it needs an X11 display; `xvfb-run -a -s '-screen 0 1600x1200x24'` provides one for unattended runs.
+
+The null display is fixed at 1024×768, which the game fills. With `--show` the Wine desktop is 1600×1200 and the game occupies 1280×960. Either way the tutor sits beside the game so it cannot intercept scanner clicks. Keep the computer awake during a run; sleep makes it time out. macOS Wine can execute the controls and gestures, but its GDI screen capture can return blank images. The suite logs that limitation instead of saving misleading screenshots or failing an otherwise valid walkthrough.
 
 ## Coverage and pass conditions
 
@@ -62,7 +64,7 @@ Each run is retained under `dist/scaffold/tutorial/<UTC timestamp>/`:
 - `events.jsonl`: instruction text, action times, queue contents and diagnostics.
 - `year-2400.txt`, etc.: live orders and state before each generation.
 - `last-state.txt` and `windows.txt`: observer snapshot and window/control inventory on failure.
-- `screenshots/`: BMP captures where supported by the Wine display driver.
+- `screenshots/`: BMP captures with `--show`, where supported by the Wine display driver.
 - `wine.log` and `metadata.json`: interpreter diagnostics, versions and executable/source hashes.
 - `game/coverage.json`: required instruction inventory.
 

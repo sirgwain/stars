@@ -345,9 +345,7 @@ BeginTutorial() {
     WaitFor((s) => s["active"] = "1" && s["bold"] = "5", "first tutorial instruction", 30)
     state := ReadState()
     ConfigureWindows(state)
-    try CaptureDesktop(Artifacts "\screenshots\start.bmp")
-    catch Error as captureError
-        LogEvent("capture-error", captureError.Message)
+    Screenshot("start")
 }
 
 ; Generate asserts the current tasks passed before invoking the next turn.
@@ -884,7 +882,10 @@ DismissPopup() {
 
 ; ConfigureWindows positions the game and tutor on separate desktop surfaces.
 ConfigureWindows(state) {
-    WinMove 0, 0, 1280, 960, Integer(state["hwnd.frame"])
-    WinMove 1282, 20, , , Integer(state["hwnd.tutor"])
+    ; Wine's null display is fixed at 1024x768, so fill it and leave the tutor,
+    ; which is only read, beyond its edge.
+    width := ShowDisplay ? 1280 : 1024, height := ShowDisplay ? 960 : 768
+    WinMove 0, 0, width, height, Integer(state["hwnd.frame"])
+    WinMove width + 2, 20, , , Integer(state["hwnd.tutor"])
     Sleep 100
 }
