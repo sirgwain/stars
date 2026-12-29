@@ -164,18 +164,17 @@ ClickPoint(hwnd, x, y, modifier := "", button := "Left", count := 1) {
     hit := DllCall("WindowFromPoint", "int64", NumGet(hitPoint, 0, "int64"), "ptr")
     if hit != Integer(hwnd) && !DllCall("IsChild", "ptr", Integer(hwnd), "ptr", hit)
         throw Error("Click target is covered: " WinGetClass(hit) " " WinGetTitle(hit))
-    ; Move before pressing the modifier. When the pointer enters a window, X11
-    ; reports the keys held on the real keyboard, and Wine then releases a
-    ; modifier that only SendEvent pressed.
-    MouseMove point[1], point[2], 0
-    if modifier != ""
-        Sleep 50
     try {
         if modifier != "" {
+            ; Move before pressing the modifier. When the pointer enters a
+            ; window, X11 reports the keys held on the real keyboard, and Wine
+            ; then releases a modifier that only SendEvent pressed.
+            MouseMove point[1], point[2], 0
+            Sleep 50
             SendEvent "{" modifier " down}"
             Sleep 50
         }
-        MouseClick button, , , count
+        MouseClick button, point[1], point[2], count, 0
         if modifier != ""
             Sleep 100
     } finally {
