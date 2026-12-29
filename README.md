@@ -11,12 +11,10 @@ The original 2.6jrc3 stars.exe included ~1MB of debug symbols with function name
 - `2.6j` (tag `2.6jrc3`): the faithful reconstruction, original bugs
   included. It matches the original game turn for turn in the fixed-seed
   regression.
-- `2.6j-linux`: maintenance branch from before the host split, bug fixes
-  only. It fixes original bugs and replaces the Win16 shims with native code. It reads
-  2.6j files and writes the same formats, marked as version 2.84 so that
-  2.6j doesn't load them.
-- `main`: the `2.6k-x64` line. The core, UI and host split lets the host
-  (`stars-host`) run on Linux and macOS.
+- `main`: the `2.6k-x64` line. It fixes original bugs and replaces the Win16
+  shims with native code. The core, UI and host split lets the host
+  (`stars-host`) run on Linux and macOS. It reads 2.6j files and writes the
+  same formats, marked as version 2.84 so that 2.6j doesn't load them.
 
 ## Documentation
 

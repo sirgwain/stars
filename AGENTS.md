@@ -11,9 +11,8 @@ branch, which still follows the reconstruction rules in its own `AGENTS.md`
 All work since then is 2.6k, on `main`. It fixes the original's bugs, turns
 the Win16 shims into native Win32 code and splits the game into core, UI and
 host builds so the host can run on Linux, while staying a game that plays
-like 2.6j and reads its files; see `docs/ROADMAP.md`. The `2.6j-linux`
-branch maintains the version from before the split. Don't use the old
-working names 2.8 and 2.9 in docs, comments or commits.
+like 2.6j and reads its files; see `docs/ROADMAP.md`. Don't use the
+old working names 2.8 and 2.9 in docs, comments or commits.
 
 When goals conflict, apply them in this order:
 

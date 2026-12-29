@@ -2,8 +2,7 @@
 
 The `2.6jrc3` tag is the faithful reconstruction, original bugs included, and
 the `2.6j` branch keeps it. Everything since is 2.6k, developed on `main`
-and released as `v2.6k-x64`. The `2.6j-linux` branch maintains the version
-from before the host split.
+and released as `v2.6k-x64`.
 
 ## Core, UI and host split (done)
 
@@ -44,8 +43,7 @@ instead of `stars.exe` under Wine ([TOTALHOST.md](TOTALHOST.md)).
 The release workflow publishes `stars-host-linux-x64.tar.gz`, linked
 statically, beside `stars.exe`.
 
-The reproduce-first items (5.3 below) still apply; fix them on `main`
-and cherry-pick to `2.6j-linux`.
+The reproduce-first items (5.3 below) still apply.
 
 ## Native port and bug fixes
 
