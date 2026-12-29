@@ -562,6 +562,28 @@ showed a design as a submenu, or crashed the game (issue #10).
 **2.6k:** both arrays hold the four fixed entries and every slot in
 `rgshdef`, 20 in all.
 
+### Survey Pane Device Context Leak (reconstruction bug) — fixed in 2.6k
+
+`mineui.c`: `DrawMineSurvey`. Not a bug in the original: 2.6jrc3 declares a
+second `hdcMem` in the block that draws the starbase icon (`0006:2201`).
+The reconstruction merged it with the function's own `hdcMem`, so drawing a
+planet with a starbase overwrote the first device context, which was never
+deleted, and `FinishUp` deleted the second one twice. Each redraw leaked a
+GDI handle, and Windows allows a process 10,000 by default. Found by
+comparing stack slots in the binary; not reproduced in a running game.
+
+**2.6k:** the starbase block has its own `hdcMem` again.
+
+### Battle Viewer Brush Restore (reconstruction bug) — fixed in 2.6k
+
+`vcr.c`: `DrawVCR`. Not a bug in the original: 2.6jrc3 declares a second
+`hbrSav` in the block that highlights the focused square (`001e:38e7`). The
+reconstruction merged it with the function's own `hbrSav`, so the function
+ended by selecting the button-face brush instead of the caller's brush. No
+visible effect is known.
+
+**2.6k:** the highlight block has its own `hbrSav` again.
+
 ### AR Starter Colonies — candidate
 
 `turn3.c`: `SatisfyOrders` (AR colonization/base setup); `turn2.c`: `Produce`,

@@ -8,6 +8,12 @@ produce different results from a 2.6j host for the same turn.
 
 ### Fixed
 
+- Drawing the survey of a planet with a starbase no longer leaks a device
+  context each time (`DrawMineSurvey`). The reconstruction merged two
+  `hdcMem` variables; Stars! 2.6jrc3 doesn't have this bug. Display only.
+- The battle viewer puts back the brush it started with after highlighting
+  a square (`DrawVCR`). The reconstruction merged two `hbrSav` variables;
+  Stars! 2.6jrc3 doesn't have this bug. Display only.
 - Opening the Ship Design Filter menu could crash the game with nine or
   more designs (`ExecuteButton`, issue #10). The reconstruction gave the
   menu arrays 12 entries; they hold 20 again, as in Stars! 2.6jrc3, which
