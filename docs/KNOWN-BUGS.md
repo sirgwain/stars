@@ -548,6 +548,20 @@ a 32-byte encoded name and rejects 33- and 47-byte encoded names, while
 checking the plan's fields and following guard bytes. Valid saves, turn
 generation and file formats are unchanged.
 
+### Ship Design Filter Menu Overrun (reconstruction bug) — fixed in 2.6k
+
+`tb.c`: `ExecuteButton`. Not a bug in the original: 2.6jrc3 declares
+`rgszScan` and `rgid` in each menu's own `case` block, with 20 entries for
+the design filter, 12 for the mine field and enemy class filters and 9 for
+the zoom menu. The reconstruction merged them into one pair of 12-entry
+arrays at the top of the function. All Designs, Invert Filter, No Designs
+and the separator take the first four entries, so the ninth ship design
+overran both arrays when the menu opened. The menu lost its commands,
+showed a design as a submenu, or crashed the game (issue #10).
+
+**2.6k:** both arrays hold the four fixed entries and every slot in
+`rgshdef`, 20 in all.
+
 ### AR Starter Colonies — candidate
 
 `turn3.c`: `SatisfyOrders` (AR colonization/base setup); `turn2.c`: `Produce`,

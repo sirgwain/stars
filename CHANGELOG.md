@@ -46,6 +46,10 @@ produce different results from a 2.6j host for the same turn.
 
 ### Fixed
 
+- Opening the Ship Design Filter menu could crash the game with nine or
+  more designs (`ExecuteButton`, issue #10). The reconstruction gave the
+  menu arrays 12 entries; they hold 20 again, as in Stars! 2.6jrc3, which
+  doesn't have this bug. Turn generation and file formats are unchanged.
 - Minefields: when a mine hit destroys some of a fleet's ships, only their
   share of the cargo becomes salvage, and the surviving ships keep the rest
   (`FTravelThroughMineFields`). Stars! 2.6jrc3 and 2.6jrc4 dropped all of
