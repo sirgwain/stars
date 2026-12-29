@@ -344,11 +344,11 @@ int16_t FIsButtonDown(ToolbarButton itb) {
 void ExecuteButton(ToolbarButton itb, int16_t fDown) {
     uint16_t grbitNew;
     POINT16  pt;
-    char    *rgszScan[12];
+    char    *rgszScan[20];
     int16_t  c;
     int16_t  i;
     uint16_t grbit;
-    int32_t  rgid[12];
+    int32_t  rgid[20];
     int16_t  iSel;
     uint16_t grbitSh;
     int16_t  ish;
