@@ -904,7 +904,8 @@ void MarkFleet(FLEET *lpfl, DetType det) {
 }
 
 void WriteBattlePlan(BTLPLAN *lpbtlplan, int16_t fLog) {
-    uint8_t  rgb[36];
+    // Four header bytes, the encoding byte and the complete raw name.
+    uint8_t  rgb[4 + 1 + sizeof(lpbtlplan->szName)];
     uint8_t *pb;
     char     szPlanName[32];
     int16_t  cOut;
@@ -1022,7 +1023,7 @@ void WriteBOF(int16_t iPlayer, int16_t dt, int16_t fMulti) {
     rtbof.lidGame = game.lid;
     rtbof.wGen = game.wGen;
     rtbof.verInc = 0;
-    /* The original wrote 2.83. 2.84 marks files written by 2.8; 2.6j and 2.7
+    /* The original wrote 2.83. 2.84 marks files written by 2.6k; 2.6j and 2.7
        refuse files from 2.84 or later. */
     rtbof.verMinor = 84;
     rtbof.verMajor = 2;
@@ -1070,22 +1071,22 @@ int16_t FMarkFile(DtFileType dt, int16_t iPlayer, MdMark mdMark, int16_t f) {
     ids = idsGameFileAppearsCorruptUnableLoadFile;
     ReadRt();
     if (hdrCur.rt != rtBOF) {
-        FileError(idmColonistsDroppedDestroyedSpiritedFighting);
+        FileError(idsFileDoesBelongVersionStars);
         goto LBadFile;
     }
     if (((RTBOF *)rgbCur)->verMajor < 2 || (((RTBOF *)rgbCur)->verMajor == 2 && ((RTBOF *)rgbCur)->verMinor < 49)) {
-        FileError(1235);
+        FileError(idsSorryFileCreatedOlderVersionStarsIncompatible);
         goto LBadFile;
     }
     if (((RTBOF *)rgbCur)->verMajor > 2 || (((RTBOF *)rgbCur)->verMajor == 2 && ((RTBOF *)rgbCur)->verMinor >= 85)) {
-        FileError(714);
+        FileError(idsFileCreatedNewerVersionStarsMustUpgrade);
         goto LBadFile;
     }
     rtbof = *((RTBOF *)rgbCur);
     if (game.lid == 0)
         goto LBadFile;
     if (rtbof.lidGame != game.lid) {
-        FileError(idmBraveForcesObliteratedVastlyGreaterForcesCowardl);
+        FileError(idsFileGame);
         goto LBadFile;
     }
     fChange = FALSE;

@@ -1,10 +1,10 @@
 # Roadmap
 
 The `2.6jrc3` tag is the faithful reconstruction, original bugs included, and
-the `2.6j` branch keeps it. 2.8 is released (tag `v2.8.0`, branch `2.8` for
-patch releases). `main` is the 2.9 line.
+the `2.6j` branch keeps it. Everything since is 2.6k, developed on `main`
+and released as `v2.6k-x64`.
 
-## 2.9
+## Core, UI and host split (done)
 
 Split the game into separate builds so the host can run on Linux:
 
@@ -33,23 +33,23 @@ macOS (`make regression-host`), and its `-v` check file matches
 `stars.exe`'s. CI runs the regression and the native unit tests (`make
 test-host`) on x86-64 Linux.
 
-Left:
+The dumps (`-dm`, `-dp`, `-df`, which TotalHost's movie scripts use) are
+game code too (`report.c`, with the report window in `reportui.c`):
+`stars-host` writes them, byte for byte as `stars.exe` does, and
+`test_report` checks them against golden files on both builds. With `--ini`
+it reads the `stars.ini` settings a host uses, so TotalHost can run it
+instead of `stars.exe` under Wine ([TOTALHOST.md](TOTALHOST.md)).
 
-- Confirm the first CI run on Linux (the regression and unit test jobs, and
-  the release's static build).
-- Move the planet, fleet and universe dumps (`DumpPlanets` and the others)
-  out of `report.c`, so `stars-host` can write them (`-dm`, `-dp`, which
-  TotalHost's movie scripts use) and `test_report` runs natively. They
-  depend on report helpers that draw (`PszGetETA`).
+The release workflow publishes `stars-host-linux-x64.tar.gz`, linked
+statically, beside `stars.exe`.
 
-The 2.8 reproduce-first items (5.3 below) still apply; fix them on `main`
-and cherry-pick to `2.8`.
+The reproduce-first items (5.3 below) still apply.
 
-## 2.8 (released)
+## Native port and bug fixes
 
 Work proceeded in this order:
 
-1. Native regression baseline and 2.8 repository rules (done).
+1. Native regression baseline and repository rules (done).
 2. Product versioning from git tags and build numbers (done).
 3. Reverting the Win16 parity emulation, one commit each (done).
 4. Replacing the `win16defines.h` shims with native Win32 code, one group at
@@ -71,8 +71,8 @@ Every fix follows the same steps, in one commit:
    changes), update the bug's entry in [KNOWN-BUGS.md](KNOWN-BUGS.md), and
    update its row below.
 
-Fixes apply whenever a 2.8 host generates the turn; there is no rules option.
-File records don't change, so a 2.8 host can take over a 2.6j game; 2.8
+Fixes apply whenever a 2.6k host generates the turn; there is no rules option.
+File records don't change, so a 2.6k host can take over a 2.6j game; 2.6k
 writes file version 2.84, which 2.6j refuses.
 
 The balance items in [KNOWN-BUGS.md](KNOWN-BUGS.md) (chaff, battle board
@@ -87,8 +87,8 @@ Ported the acutest setup from the earlier `stars-decompile` effort; see
 [tests/unit/README.md](../tests/unit/README.md). The game sources build once
 as the `stars_core` and `stars_ui` object libraries, linked into `stars.exe`
 and into one acutest executable per `tests/unit/test_<file>.c`. CTest runs
-the tests under Wine (`make test-unit`, and the unit-test CI workflow); 2.9
-also builds those that need no windows natively (`make test-host`). Acutest
+the tests under Wine (`make test-unit`, and the unit-test CI workflow);
+those that need no windows also build natively (`make test-host`). Acutest
 runs each test in its own process, so tests start from fresh globals.
 
 - Function tests call one function with crafted inputs.
@@ -140,7 +140,7 @@ other the serial-unlocked shareware), which can point at causes.
 | Sappers fail to close to range 2 | `DpFromPtokBrcToBrc` move scoring | open |
 | WP0 pop reload ignored | pending drops vs colonize task | open |
 | Crash Stars | base-design indices in battle and minefield damage; TotalHost's warning points at a fleet refuelling at the last player's 10th base design ([TOTALHOST.md](TOTALHOST.md)). `FuelFleets` indexes base designs correctly, and the AI's `isb + 2` upgrade check in `aiutil.c` stays within the ten slots | open |
-| Starbase friendly fire | `CplrBattle` attack masks (already changed by the native repair) | not reproduced in 2.8 (`test_battle.c`) |
+| Starbase friendly fire | `CplrBattle` attack masks (already changed by the native repair) | not reproduced in 2.6k (`test_battle.c`) |
 | VCR shields and point of view | `RegenShield`, `UpdateShdefCost` use of `idPlayer` | open |
 | Stargate mineral transmutation | the 2.70i notes list "Fixed mineral transmutation bug when unloading for stargate jumps"; 26JFIN.txt's copy of that list omits it. Check `FStargateJump`'s cargo unloading. `MoveFleets` unloads each mineral into the same type on the source planet before the jump, and `FStargateJump` doesn't touch cargo | open |
 
@@ -159,3 +159,7 @@ are outside the game code and are not planned.
   `PatBlt`, then a `PATCOPY` fill). Tracking it down needs screenshot
   capture in the tutorial runner. macOS Wine's GDI capture returns blank
   images, so use another capture method or a Linux/Xvfb run.
+- **Mouse wheel and panning:** the wheel zooms the scanner at the cursor,
+  scrolls the report tables and goes to the window under the cursor, and
+  left-drag pans the scanner (done). Still to do: the wheel stepping
+  through messages in the message pane.

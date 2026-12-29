@@ -20,7 +20,7 @@ extern PLANET  **vrglpplAi;
 extern PLANET   *lpPlanets;
 extern PLAYER    rgplr[16];
 extern PLAYER    vplr;
-extern PLAYER    vrgplrDef[7];
+extern PLAYER    vrgplrDef[];
 extern PLPROD   *lpplProdGlob;
 extern POINT16   rgptPlan[999];
 extern PROD     *pProdGlob;
@@ -153,10 +153,14 @@ extern uint8_t   rgTechTrader[13];
 extern uint8_t   rgcbtlplan[16];
 extern uint8_t   vrgAiArmadaPotency[4];
 extern uint8_t   vrgAiCyberArmadaPotency[4];
-extern uint8_t   vrgcAiParts[45];
+extern uint8_t   vrgcAiParts[];
 extern uint8_t   vrgplrTypeNew[16];
 extern int16_t   rgOut[16];
 extern char     *lpchBatch;
 extern char     *lpchBatchMac;
+extern char     *rgszZipOrder[4];
+extern char     *szDblDash;
+extern char      szCRLF[3];
+extern ZIPORDER  vrgZip[4];
 
 #endif

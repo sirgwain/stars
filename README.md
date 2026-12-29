@@ -11,12 +11,10 @@ The original 2.6jrc3 stars.exe included ~1MB of debug symbols with function name
 - `2.6j` (tag `2.6jrc3`): the faithful reconstruction, original bugs
   included. It matches the original game turn for turn in the fixed-seed
   regression.
-- `2.8` (tag `v2.8.0`): the released 2.8 line, bug fixes only. It fixes
-  original bugs and replaces the Win16 shims with native code. It reads
-  2.6j files and writes the same formats, marked as version 2.84 so that
-  2.6j doesn't load them.
-- `main`: the 2.9 line, splitting the game into core, UI and host builds so
-  the host (`stars-host`) runs on Linux and macOS.
+- `main`: the `2.6k-x64` line. It fixes original bugs and replaces the Win16
+  shims with native code. The core, UI and host split lets the host
+  (`stars-host`) run on Linux and macOS. It reads 2.6j files and writes the
+  same formats, marked as version 2.84 so that 2.6j doesn't load them.
 
 ## Documentation
 
@@ -26,21 +24,34 @@ The original 2.6jrc3 stars.exe included ~1MB of debug symbols with function name
   what the Win32/Win64 build changes, and the original behavior it reproduces.
 - [Known bugs](docs/KNOWN-BUGS.md): the original release bug list, mapped to
   source.
-- [Roadmap](docs/ROADMAP.md): the 2.9 split and the bug fixes still open.
-- [Changelog](CHANGELOG.md) and [versioning](docs/VERSIONING.md): what 2.8
+- [Roadmap](docs/ROADMAP.md): the core, UI and host split and the bug fixes still open.
+- [Changelog](CHANGELOG.md) and [versioning](docs/VERSIONING.md): what the native port
   changes from 2.6j, and how versions and build numbers are assigned.
 
 ## Build
 
 The game (`stars.exe`) uses Windows APIs. On macOS or Linux, build it as a
-Windows executable with CMake 3.23 or later, Ninja, and the x86_64 MinGW-w64
-toolchain on PATH. The host alone (`stars-host`, below) builds with the
-native compiler.
+Windows executable with CMake 3.23 or later, Ninja, Python 3 with PyYAML, and
+the x86_64 MinGW-w64 toolchain on PATH. The host alone (`stars-host`, below)
+builds with the native compiler. The build runs `text/textgen.py` to compile
+the game's strings, messages, tutorial and planet names from `text/*.txt`,
+and `data/datagen.py` to compile the parts, races, default battle plans, AI
+design recipes, part preferences and research orders from `data/**/*.yaml`.
 On macOS these build dependencies can be installed with Homebrew:
 
 ```sh
 brew install cmake ninja mingw-w64
 ```
+
+Homebrew's Python doesn't let `pip` install into it, so put PyYAML in a
+virtualenv and point CMake at it:
+
+```sh
+python3 -m venv ~/.venvs/stars && ~/.venvs/stars/bin/pip install pyyaml
+cmake --preset mingw-debug -DPython3_EXECUTABLE=$HOME/.venvs/stars/bin/python
+```
+
+On Debian or Ubuntu, install `python3-yaml`.
 
 From the project directory:
 
@@ -71,9 +82,11 @@ presets also build `stars-host.exe`.
 
 ### stars-host
 
-`stars-host` is the game's host without its windows: it creates universes
-and generates turns from the same command line as `stars.exe`
-(`-a game.def`, `-g[n] game.hst`, `-b`, `-t`, `-v`, `-s<seed>`). It builds
+`stars-host` is the game's host without its windows: it creates universes,
+generates turns and writes the dumps from the same command line as
+`stars.exe` (`-a game.def`, `-g[n] game.hst`, `-v game.hst`, `-b`, `-t`,
+`-s<seed>`, `-dm`/`-dp`/`-df game.mN`). `--ini stars.ini` reads the
+`stars.ini` settings a host uses (see below). It builds
 with the native compiler on Linux and macOS, with only CMake and Ninja:
 
 ```sh
@@ -90,11 +103,11 @@ prints the version, and `make test-host` runs the unit tests natively.
 
 Where `stars-host` differs from `stars.exe`:
 
-- It reads no `stars.ini`, so it uses the settings' defaults: one backup
-  directory, host names in `-v` output, no default password and no logging
-  unless `-l` is given.
-- It doesn't wait for turns (`-w`) or write the `-d` dumps; those still
-  need `stars.exe`.
+- It reads `stars.ini` only when given `--ini`, and then only the settings
+  a host uses: `[Files] Logging` and `[Misc] DefaultPassword`,
+  `NewReports` (per-player `-d` files such as `game.p1`), `NoHostNames`
+  and `Backups`. Without it they keep their defaults.
+- It doesn't wait for turns (`-w`).
 - On Linux and macOS it can't tell that another program has a game file
   open, as Windows file sharing does.
 - Questions get the cautious answer (No, Cancel) and messages go to stderr.
@@ -108,15 +121,15 @@ directory. `stars-host-linux-x64.tar.gz` holds `stars-host` for x86-64 Linux,
 built with gcc and linked statically after its unit tests pass. Superseded
 main builds remain available as workflow artifacts.
 
-Pushing a version tag (for example `v2.8.0`) builds that tag's source, checks
+Pushing a version tag (for example `v2.6k-x64`) builds that tag's source, checks
 that it reports exactly that version, and publishes a release with the same
-files (tags from before 2.9 have no `stars-host`). Other tags (such as `2.6jrc3`) publish releases named after the
+files. Other tags (such as `2.6jrc3`) publish releases named after the
 tag. The rolling `latest` tag is excluded. See
 [versioning](docs/VERSIONING.md) for how build numbers are derived:
 
 ```sh
-git tag v2.8.0
-git push origin v2.8.0
+git tag v2.6k-x64
+git push origin v2.6k-x64
 ```
 
 Pull requests build and run the complete tutorial and the unfinished-turn

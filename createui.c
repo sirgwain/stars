@@ -11,7 +11,7 @@ void NewGameWizard(HWND hwnd, int16_t fReadOnly) {
     char    szFile[256];
     AiRace  idAi;
     int16_t fEasy;
-    char    szFileLocal[208];
+    char    szFileLocal[16 * sizeof(szRaceFile)];
     int16_t j;
     RECT    rgrcStack[20];
     PLAYER  rgplrLocal[16];
@@ -76,7 +76,7 @@ void NewGameWizard(HWND hwnd, int16_t fReadOnly) {
             game.fNoRandom = FALSE;
             game.fAisBand = lvlAi == 3;
             game.fVisScores = FALSE;
-            CchGetString(5 * lvlAi + 459 + game.mdSize, game.szName);
+            CchGetString(idsShootingFishBarrel + 5 * lvlAi + game.mdSize, game.szName);
             if (mdRet == 1072) {
                 fEasy = TRUE;
                 goto Finish;
@@ -92,7 +92,7 @@ void NewGameWizard(HWND hwnd, int16_t fReadOnly) {
         if (rgplr[i].fInclude) {
             vrgplrTypeNew[i] = i << 2 | 2;
             vrgplrNew[i] = rgplr[i];
-            vrgszFileNew[i * 13] = 0;
+            vrgszFileNew[i * sizeof(szRaceFile)] = 0;
         } else {
             vrgplrTypeNew[i] = 25;
         }
@@ -167,7 +167,7 @@ Finish:
                 c = vrgplrTypeNew[i] >> 2;
                 rgplr[i] = vrgplrDef[c];
             }
-            CchGetString(c + 1383, rgplr[i].szName);
+            CchGetString(idsHumanoid + c, rgplr[i].szName);
             wsprintf(rgplr[i].szNames, "%ss", rgplr[i].szName);
             break;
         case 2:
@@ -195,7 +195,7 @@ Finish:
             rgplr[i].fHacker = TRUE;
         }
         if (rgplr[i].szName[0] == 0) {
-            CchGetString(Random(24) + 1390, rgplr[i].szName);
+            CchGetString(idsBerserker + Random(24), rgplr[i].szName);
         }
         if (rgplr[i].szNames[0] == 0) {
             wsprintf(rgplr[i].szNames, "%ss", rgplr[i].szName);
@@ -207,7 +207,7 @@ Finish:
         if (j < i) {
             c = Random(24);
             while (1) {
-                for (j = 0; j < game.cPlayer && strcmp(rgplr[j].szName, PszGetCompressedString(c + 1390)) != 0; j++) {
+                for (j = 0; j < game.cPlayer && strcmp(rgplr[j].szName, PszGetCompressedString(idsBerserker + c)) != 0; j++) {
                 }
                 if (j == game.cPlayer)
                     break;
@@ -216,7 +216,7 @@ Finish:
                     c = 0;
                 }
             }
-            CchGetString(c + 1390, rgplr[i].szName);
+            CchGetString(idsBerserker + c, rgplr[i].szName);
             strcpy(rgplr[i].szNames, rgplr[i].szName);
             strcat(rgplr[i].szNames, "s");
         }
@@ -333,7 +333,7 @@ INT_PTR CALLBACK SimpleNewGameDlg(HWND hwnd, UINT message, WPARAM wParam, LPARAM
         hwndDD = GetDlgItem(hwnd, IDC_COMBOBOX);
         SendMessage(hwndDD, CB_RESETCONTENT, 0, 0);
         for (i = 0; i < 7; i++) {
-            SendMessage(hwndDD, CB_ADDSTRING, 0, (LPARAM)PszGetCompressedString(i + 1383));
+            SendMessage(hwndDD, CB_ADDSTRING, 0, (LPARAM)PszGetCompressedString(idsHumanoid + i));
         }
         SendMessage(hwndDD, CB_SETCURSEL, 0, 0);
         StickyDlgPos(hwnd, &ptStickyNewDlg, TRUE);
@@ -439,7 +439,7 @@ INT_PTR CALLBACK SimpleNewGameDlg(HWND hwnd, UINT message, WPARAM wParam, LPARAM
             game.turn = LOWORD(SendMessage(hwndDD, CB_GETCURSEL, 0, 0));
             if (game.turn < 7) {
                 vplr = vrgplrDef[game.turn];
-                CchGetString(game.turn + 1383, vplr.szName);
+                CchGetString(idsHumanoid + game.turn, vplr.szName);
                 wsprintf(vplr.szNames, "%ss", vplr.szName);
             } else {
                 vplr = *vrgplrNew;
@@ -595,7 +595,8 @@ INT_PTR CALLBACK NewGameDlg(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
                 game.fClumping = IsDlgButtonChecked(hwnd, IDC_NEW_GAME_GALAXY_CLUMPING);
                 i = GetWindowText(GetDlgItem(hwnd, IDC_NEW_GAME_NAME), game.szName, 32);
                 if (i == 0) {
-                    strcpy(game.szName, szBase);
+                    strncpy(game.szName, szBase, sizeof(game.szName) - 1);
+                    game.szName[sizeof(game.szName) - 1] = 0;
                 }
             }
             StickyDlgPos(hwnd, &ptStickyNewDlg, FALSE);
@@ -700,7 +701,7 @@ INT_PTR CALLBACK NewGameDlg2(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
         rghmenuSubPopup[0] = CreatePopupMenu();
         for (i = 0; i < 6; i++) {
             iChecked = iCurVal == i * 4 + 1 ? 8 : 0;
-            psz = PszGetCompressedString(i + 1383);
+            psz = PszGetCompressedString(idsHumanoid + i);
             AppendMenu(rghmenuSubPopup[0], iChecked, i + 15016, psz);
         }
         AppendMenu(rghmenuSubPopup[0], iChecked, i + 15016, PszGetCompressedString(idsRandom));
@@ -774,7 +775,7 @@ INT_PTR CALLBACK NewGameDlg2(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
                         }
                     }
                     vrgplrNew[iNewVal] = vplr;
-                    strcpy(vrgszFileNew + iNewVal * 13, szRaceFile);
+                    strcpy(vrgszFileNew + iNewVal * sizeof(szRaceFile), szRaceFile);
                     iNewVal = iNewVal << 2 | 2;
                 }
             } else if (iPopMenuSel == 2) {
@@ -784,7 +785,7 @@ INT_PTR CALLBACK NewGameDlg2(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
                     wsprintf(vplr.szNames, "%ss", vplr.szName);
                 } else {
                     vplr = vrgplrNew[iCurVal >> 2];
-                    strcpy(szRaceFile, vrgszFileNew + (iCurVal >> 2) * 13);
+                    strcpy(szRaceFile, vrgszFileNew + (iCurVal >> 2) * sizeof(szRaceFile));
                 }
                 lSaltCur = vplr.lSalt;
                 lSaltLast = 0;
@@ -798,10 +799,10 @@ INT_PTR CALLBACK NewGameDlg2(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
                 prcSav = vrgrcRCW;
                 if (RaceCreationWizard(hwnd, FALSE, FALSE) != 0) {
                     vrgrcRCW = prcSav;
-                    if ((iCurVal & 3) == 1 || strcmp(szRaceFile, vrgszFileNew + (iCurVal >> 2) * 13) != 0)
+                    if ((iCurVal & 3) == 1 || strcmp(szRaceFile, vrgszFileNew + (iCurVal >> 2) * sizeof(szRaceFile)) != 0)
                         goto PlaceNew;
                     vrgplrNew[iCurVal >> 2] = vplr;
-                    strcpy(vrgszFileNew + (iCurVal >> 2) * 13, szRaceFile);
+                    strcpy(vrgszFileNew + (iCurVal >> 2) * sizeof(szRaceFile), szRaceFile);
                     iNewVal = iCurVal;
                     iCurVal = -1;
                 }
@@ -910,15 +911,15 @@ void DrawNewGame2(HWND hwnd, HDC hdc, int16_t iDraw) {
                 break;
             }
             CchGetString(idsS, szT);
-            wsprintf(szWork, szT, PszGetCompressedString(iPlr + 1383));
+            wsprintf(szWork, szT, PszGetCompressedString(idsHumanoid + iPlr));
             break;
         case 2:
-            if (!fRCWReadOnly && gd.fNoHostNames && vrgszFileNew[iPlr * 13] != 0) {
-                wsprintf(szWork, " %s", vrgszFileNew + iPlr * 13);
+            if (!fRCWReadOnly && gd.fNoHostNames && vrgszFileNew[iPlr * sizeof(szRaceFile)] != 0) {
+                wsprintf(szWork, " %s", vrgszFileNew + iPlr * sizeof(szRaceFile));
                 break;
             }
-            if (vrgszFileNew[iPlr * 13] != 0) {
-                wsprintf(szWork, PszGetCompressedString(!fRCWReadOnly ? idsSS2 : idsS), vrgplrNew[iPlr].szNames, vrgszFileNew + iPlr * 13);
+            if (vrgszFileNew[iPlr * sizeof(szRaceFile)] != 0) {
+                wsprintf(szWork, PszGetCompressedString(!fRCWReadOnly ? idsSS2 : idsS), vrgplrNew[iPlr].szNames, vrgszFileNew + iPlr * sizeof(szRaceFile));
                 break;
             }
             wsprintf(szWork, PszGetCompressedString(idsS), vrgplrNew[iPlr].szNames);
@@ -1148,7 +1149,7 @@ void SetNGWTitle(HWND hwnd, int16_t iStep) {
     int16_t cch;
     char    szBuf[50];
 
-    cch = CchGetString(fRCWReadOnly + 272, szBuf);
+    cch = CchGetString(idsAdvancedNewGameWizardStepD3 + fRCWReadOnly, szBuf);
     cch = wsprintf(szWork, szBuf, iStep);
     SetWindowText(hwnd, szWork);
     return;

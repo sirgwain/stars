@@ -172,8 +172,84 @@ static void test_FTravelThroughMineFields_speed_bump_any_direction(void) {
     }
 }
 
+// A mine hit that kills some of a fleet's ships drops their share of the
+// cargo as salvage. The original salvaged the survivors' minerals instead,
+// and the dead ships' share was lost.
+static void test_FTravelThroughMineFields_salvage_dead_ships_cargo(void) {
+    char        szDir[MAX_PATH];
+    const char *rgszAi[] = {"#1 4"};
+    PLANET     *lppl;
+    FLEET      *lpfl;
+    THING      *lpth;
+    THING      *lpthMac;
+    POINT16     pt;
+    int32_t     rgwtSalvage[3];
+    int16_t     ish;
+    int16_t     ishTough;
+    int16_t     pctHit;
+    int16_t     i;
+    int16_t     dTravel;
+
+    TEST_ASSERT(FStarsTestInit());
+    TEST_ASSERT(FStarsTestDir("FTravelThroughMineFields_salvage", szDir, sizeof(szDir)));
+    TEST_ASSERT(FStarsTestNewGame(szDir, 12345, rgszAi, 1));
+    TEST_ASSERT(FStarsTestLoadHost());
+    lppl = LpplStarsTestHomeworld(0);
+    TEST_ASSERT(lppl != NULL);
+    for (ish = 0; ish < 16 && (rglpshdef[0][ish].fFree || WtMaxShdefStat(&rglpshdef[0][ish], 2) == 0); ish++) {
+    }
+    for (ishTough = ish + 1; ishTough < 16 && !rglpshdef[0][ishTough].fFree; ishTough++) {
+    }
+    TEST_ASSERT(ishTough < 16);
+    // Two freighters of equal capacity; the second design survives the hit.
+    rglpshdef[0][ishTough] = rglpshdef[0][ish];
+    rglpshdef[0][ishTough].ishdef = ishTough;
+    rglpshdef[0][ishTough].hul.dp = 30000;
+    lpfl = LpflStarsTestAddFleet(0, lppl->id, ish, 1);
+    lpfl->rgcsh[ishTough] = 1;
+    rglpshdef[0][ishTough].cExist = 1;
+    pt = lpfl->pt;
+    SetFleetDest(lpfl, NULL, 81);
+    for (i = 0; i < 3; i++) {
+        lpfl->rgwtMin[i] = 20;
+    }
+    lpth = LpthNew(1, ithMinefield);
+    // The fleet enters the field at 50 ly, in deep space: DropSalvage drops
+    // nothing on a planet.
+    lpth->pt.x = pt.x + 150;
+    lpth->pt.y = pt.y;
+    lpth->thm.cMines = 10000;
+    lpth->thm.iType = mineHeavy;
+    lpth->thm.grbitPlr = 1 << 1;
+
+    // Make the first light-year inside the field a certain hit.
+    pctHit = rgpctMineHit[mineHeavy];
+    rgpctMineHit[mineHeavy] = 1000;
+    dTravel = 81;
+    FTravelThroughMineFields(lpfl, &dTravel, NULL);
+    rgpctMineHit[mineHeavy] = pctHit;
+    TEST_ASSERT_(lpfl->rgcsh[ish] == 0 && lpfl->rgcsh[ishTough] == 1 && !lpfl->fDead, "ships left %d and %d", lpfl->rgcsh[ish],
+                 lpfl->rgcsh[ishTough]);
+    for (i = 0; i < 3; i++) {
+        rgwtSalvage[i] = 0;
+    }
+    lpthMac = lpThings + cThing;
+    for (lpth = lpThings; lpth < lpthMac; lpth++) {
+        if (lpth->ith == ithMineralPacket && lpth->iplr == 0 && lpth->thp.iWarp == 0) {
+            for (i = 0; i < 3; i++) {
+                rgwtSalvage[i] += lpth->thp.rgwtMin[i];
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        TEST_CHECK_(lpfl->rgwtMin[i] == 10, "mineral %d: survivor kept %d kT", i, lpfl->rgwtMin[i]);
+        TEST_CHECK_(rgwtSalvage[i] == 10, "mineral %d: salvage holds %d kT", i, rgwtSalvage[i]);
+    }
+}
+
 TEST_LIST = {{"generate one turn", test_generate_one_turn},
              {"generate backs up an unsubmitted turn", test_generate_backs_up_unsubmitted_turn},
              {"MoveFleets caught pursuer keeps moving", test_MoveFleets_caught_pursuer_keeps_moving},
              {"FTravelThroughMineFields speed bump stops a fleet any direction", test_FTravelThroughMineFields_speed_bump_any_direction},
+             {"FTravelThroughMineFields salvages the dead ships' cargo", test_FTravelThroughMineFields_salvage_dead_ships_cargo},
              {NULL, NULL}};

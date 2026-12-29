@@ -314,9 +314,9 @@ The native build at `2.6jrc3` matched the original in every scenario except
 three, each caused by the original reading uninitialized stack memory:
 `oneai5` (the Cybertron mine-laying order's countdown, from the t80
 checkpoint) and `oneai6`/`smallai6` (`TargetMacArmada`'s `cshWar`, from t57
-and t68). 2.8 fixes those reads, so all nine scenarios are deterministic and
+and t68). 2.6k fixes those reads, so all nine scenarios are deterministic and
 in the native baseline. Comparisons against `fixtures/regression/original/`
-are expected to differ from the point each 2.8 behavior change takes effect;
+are expected to differ from the point each 2.6k behavior change takes effect;
 see `CHANGELOG.md`. For bisecting a native change, use `crossfeed`/`bisect`
 (above), a `-DSTARS_TEST_TRACE=ON` build with `STARS_TRACE=trace.log`, and
 the `.xN` AI logs in each save directory.

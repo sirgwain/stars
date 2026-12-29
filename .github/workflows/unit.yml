@@ -3,7 +3,7 @@ name: Stars unit tests
 on:
   pull_request:
   push:
-    branches: [main, '2.8']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - name: Install Wine, MinGW and virtual display
         run: |
           sudo apt-get update
-          sudo apt-get install -y wine64 wine gcc-mingw-w64-x86-64 cmake ninja-build xvfb xauth
+          sudo apt-get install -y wine64 wine gcc-mingw-w64-x86-64 cmake ninja-build python3-yaml xvfb xauth
 
       - name: Build and run unit tests
         env:
@@ -54,7 +54,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake ninja-build
+          sudo apt-get install -y --no-install-recommends cmake ninja-build python3-yaml
 
       - name: Build and run unit tests
         run: make test-host

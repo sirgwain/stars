@@ -3,7 +3,7 @@
 
 // The game code calls these to reach the player. The Windows game
 // implements them in its UI files; stars-host implements them in host.c,
-// where there is no one to ask. See docs/ROADMAP.md (2.9).
+// where there is no one to ask. See docs/ROADMAP.md.
 
 #include <stdint.h>
 
@@ -39,6 +39,10 @@ void SetFleetDropDownSel(int16_t id);
 void RedrawPlanShip(TileBits grbit);
 void InvalidateMine();
 void UpdateMsgTitle();
+
+// Report text: the fleet report's helpers colour the text they return when
+// they draw it into hdc.
+void SetHdcTextColor(HDC hdc, uint32_t cr);
 
 // The tutorial.
 void     AdvanceTutor();

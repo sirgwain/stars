@@ -8,18 +8,17 @@ reconstruction is finished: it is tagged `2.6jrc3` and kept on the `2.6j`
 branch, which still follows the reconstruction rules in its own `AGENTS.md`
 (`git show 2.6j:AGENTS.md`).
 
-2.8 is released (tag `v2.8.0`): it fixes the original's bugs and turns the
-Win16 shims into native Win32 code, while staying a game that plays like
-2.6j and reads its files. The `2.8` branch takes bug fixes for 2.8 patch
-releases. `main` is the 2.9 line, which splits the game into core, UI and
-host builds so the host can run on Linux; see `docs/ROADMAP.md`. These
-rules carry over from 2.8.
+All work since then is 2.6k, on `main`. It fixes the original's bugs, turns
+the Win16 shims into native Win32 code and splits the game into core, UI and
+host builds so the host can run on Linux, while staying a game that plays
+like 2.6j and reads its files; see `docs/ROADMAP.md`. Don't use the
+old working names 2.8 and 2.9 in docs, comments or commits.
 
 When goals conflict, apply them in this order:
 
 1. **Compatibility:** save, turn, history and race files from Stars!
-   2.6j/2.7 (file format version 2.83) stay readable. 2.8 writes version
-   2.84, which 2.6j/2.7 refuse, so 2.8 files are for 2.8 only. On-disk
+   2.6j/2.7 (file format version 2.83) stay readable. 2.6k writes version
+   2.84, which 2.6j/2.7 refuse, so newer files are for the native builds only. On-disk
    formats and record sizes do not change.
 2. **Behavior:** game behavior changes only on purpose. Each intentional
    change is its own commit, moves the native regression baseline in that
@@ -52,7 +51,7 @@ When goals conflict, apply them in this order:
   commit message, add a `CHANGELOG.md` entry, and update or remove its entry
   in `docs/KNOWN-BUGS.md`, `docs/WIN16-PARITY.md` or `docs/ROADMAP.md`.
 - A fix that changes turn generation changes host results; note it in
-  `CHANGELOG.md`. A 2.8 host can still pick up a game from 2.6j files, so
+  `CHANGELOG.md`. A 2.6k host can still pick up a game from 2.6j files, so
   a fix must work on state written by 2.6j.
 - Regenerate the native baseline in the same commit (see Verification) and
   state which scenarios moved and from which turn.
@@ -75,8 +74,19 @@ When goals conflict, apply them in this order:
   Windows UI and `hostui.c` implement. Put dialogs, drawing and window
   state in the UI files (`*ui.c` and the others in `STARS_UI_SOURCES`,
   which include `win.h`); when a game file needs one, add a `ui.h` call.
-- A file split for 2.9 keeps its game logic under its original name, and
+- A file split on `main` keeps its game logic under its original name, and
   its window code moves to `<name>ui.c`.
+- The game's text (strings, messages, tutorial, planet names) is in
+  `text/*.txt`; `text/textgen.py` builds the ID enums (`textids.h`) and the
+  compressed tables from it at build time. IDs never move: delete a row
+  instead of renumbering, and cover rows reached by arithmetic from a named
+  row with `@range`.
+- Static game data (hulls, parts, starting designs, predefined and AI
+  races, default battle plans, AI design recipes, part preferences and
+  research orders) is in `data/**/*.yaml`; `data/datagen.py` builds its
+  enums (`dataids.h`) and `data_tables.c`. Saved ship designs store hull
+  and part numbers, so the parts files are append-only: never reorder or
+  remove an entry.
 - Files, the clock and formatting go through `native.c` (`HfOpenFile`,
   `DwTickCount`, `CchSprintf`, `LMulDiv`, `chDirSep`), never Win32 or
   `wsprintf` directly.
@@ -99,10 +109,10 @@ When goals conflict, apply them in this order:
 
 ## Versioning
 
-- The product version comes from git: release tags are `vMAJOR.MINOR.PATCH`
-  (`v2.8.0`), and builds between tags are numbered from the last tag. CMake
-  generates `version.h`; see `docs/VERSIONING.md`.
-- The file format version written to saves is separate: 2.84. 2.8 reads
+- The product version comes from git: release tags on `main` are
+  `v2.6<letter>-x64` (`v2.6k-x64`), and builds between tags are numbered
+  from the last tag. CMake generates `version.h`; see `docs/VERSIONING.md`.
+- The file format version written to saves is separate: 2.84. 2.6k reads
   2.49 through 2.84.
 
 ## Reference material
