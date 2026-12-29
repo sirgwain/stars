@@ -46,6 +46,12 @@ produce different results from a 2.6j host for the same turn.
 
 ### Fixed
 
+- Minefields: when a mine hit destroys some of a fleet's ships, only their
+  share of the cargo becomes salvage, and the surviving ships keep the rest
+  (`FTravelThroughMineFields`). Stars! 2.6jrc3 and 2.6jrc4 dropped all of
+  the survivors' Ironium, Boranium and Germanium and lost the destroyed
+  ships' share. A hit that destroys the whole fleet is unchanged.
+  **Host results.**
 - `PszPlayerName` now trims an all-space name without moving its pointer
   before the start of the local buffer. Such a name displays the usual
   fallback, `No Name`. Turn generation and file formats are unchanged.

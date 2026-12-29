@@ -302,6 +302,25 @@ detonating field still checks it. The same test found that any detonation
 over a fleet crashed the native build (a NULL travel-distance read in
 `FTravelThroughMineFields`), fixed separately.
 
+### Mine Hit Salvage Takes the Survivors' Cargo — fixed in 2.6k
+
+`turn.c`: `FTravelThroughMineFields`.
+When a hit destroyed only part of a fleet, `FleetTransferCargoBalance`
+moved the destroyed ships' share of the cargo into the local `flDead`, and
+the survivors went back into the fleet (`*lpfl = flSrc`). The function then
+passed `lpfl->rgwtMin` to `DropSalvage`, which moves the Ironium, Boranium
+and Germanium it is given into the packet and zeroes them. The survivors
+were left with no minerals, and `flDead`'s share was never used. Colonists
+and fuel were unaffected. 2.6jrc3 and 2.6jrc4 compile the same call
+(`lpfl + 0x4C` after the copy back). A hit that destroyed the whole fleet
+salvaged its full cargo correctly, and a hit on a planet's position
+dropped nothing.
+
+**2.6k:** a partial loss salvages `flDead.rgwtMin`, so the survivors keep
+their share. `tests/unit/test_turn.c` destroys one of two equal freighters
+carrying 20 kT of each mineral and checks that 10 kT of each stays aboard
+and 10 kT goes to salvage.
+
 ### Colonization Module Check — fixed in 2.8
 
 `turn3.c`: `SatisfyOrders` (colonize task); `ship2.c`: `FColonizer`;
