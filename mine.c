@@ -530,6 +530,8 @@ void DrawMineSurvey(HDC hdc, RECT *prc) {
             dyRow = (dyRow + 1) & 0xfffe;
             yCur = rc.top + 2;
             if (pl.fStarbase) {
+                HDC hdcMem;
+
                 hdcMem = CreateCompatibleDC(hdc);
                 hbmpSav = SelectObject(hdcMem, hbmpMono);
                 crTextSav = SetTextColor(hdc, 0);

@@ -94,6 +94,8 @@ labels, switches and IR under `reference/`.
   needs the largest: `ExecuteButton`'s `rgszScan` and `rgid` have 20 entries
   for the ship design filter menu, 12 or 9 for the others, and
   `DrawRace2`'s `szT` has 100 bytes for the habitability text, 32 elsewhere.
+  An inner local stays in its block when it would overwrite an outer one of
+  the same name that is still in use: `DrawMineSurvey`'s `hdcMem`.
 - **Return shape:** some procedures `return` from each case where the original
   `break`s to a shared `return 0` (for example `FrameWndProc` and
   `PopupWndProc`).
