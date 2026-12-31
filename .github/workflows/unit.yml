@@ -26,9 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Wine, MinGW and virtual display
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y wine64 wine gcc-mingw-w64-x86-64 cmake ninja-build python3-yaml xvfb xauth
+        run: .github/apt-install.sh wine64 wine gcc-mingw-w64-x86-64 cmake ninja-build python3-yaml xvfb xauth
 
       - name: Build and run unit tests
         env:
@@ -52,9 +50,7 @@ jobs:
           persist-credentials: false
 
       - name: Install build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake ninja-build python3-yaml
+        run: .github/apt-install.sh --no-install-recommends cmake ninja-build python3-yaml
 
       - name: Build and run unit tests
         run: make test-host
