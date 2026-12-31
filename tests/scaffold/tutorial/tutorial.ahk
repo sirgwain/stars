@@ -8,7 +8,7 @@
 
 global GamePid := 0, StateHwnd := 0, Stage := A_Args[1], Artifacts := A_Args[2]
 global UntilYear := Integer(A_Args[3]), Scenario := A_Args[4], StepName := "startup", StepCount := 0
-global Continuation := Integer(A_Args[5]), KeepGame := Integer(A_Args[6])
+global Continuation := Integer(A_Args[5]), KeepGame := Integer(A_Args[6]), ShowDisplay := Integer(A_Args[7])
 global SeenPages := Map(), StepVisits := Map(), StartTime := A_TickCount
 DetectHiddenWindows true
 SetTitleMatchMode 2
@@ -24,6 +24,10 @@ try {
     LogEvent("startup", "AutoHotkey " A_AhkVersion)
     if A_AhkVersion != "2.0.28"
         throw Error("Expected pinned AutoHotkey 2.0.28, got " A_AhkVersion)
+    LogEvent("screen", A_ScreenWidth "x" A_ScreenHeight)
+    ; Wine's null display is always 1024x768. Any other size means a real one.
+    if !ShowDisplay && (A_ScreenWidth != 1024 || A_ScreenHeight != 768)
+        throw Error("Wine is using a real display; pass --show to allow that")
     if Continuation {
         StateHwnd := WinWait("Stars Tutorial Test State ahk_class StarsTutorialObserver", , 5)
         if !StateHwnd
@@ -93,9 +97,7 @@ try {
 } catch Error as failure {
     if GamePid
         try DismissPopup()
-    try CaptureDesktop(Artifacts "\screenshots\failure.bmp")
-    catch Error as captureError
-        LogEvent("capture-error", captureError.Message)
+    Screenshot("failure")
     try DumpWindows()
     try FileOpen(Artifacts "\last-state.txt", "w", "UTF-8-RAW").Write(WinGetText(StateHwnd))
     Finish("failed", failure.Message "`n" failure.Stack)
@@ -142,6 +144,15 @@ DumpWindows() {
         }
     }
     FileOpen(Artifacts "\windows.txt", "w", "UTF-8-RAW").Write(output)
+}
+
+; Screenshot saves the desktop, which only exists when the run is displayed.
+Screenshot(name) {
+    if !ShowDisplay
+        return
+    try CaptureDesktop(Artifacts "\screenshots\" name ".bmp")
+    catch Error as captureError
+        LogEvent("capture-error", captureError.Message)
 }
 
 ; CaptureDesktop writes a BMP from the Wine desktop using Win32 GDI.

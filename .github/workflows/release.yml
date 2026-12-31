@@ -29,9 +29,7 @@ jobs:
           fetch-tags: true
 
       - name: Install build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake ninja-build python3-yaml gcc-mingw-w64-x86-64
+        run: .github/apt-install.sh --no-install-recommends cmake ninja-build python3-yaml gcc-mingw-w64-x86-64
 
       - name: Build stars.exe and stage help
         run: |

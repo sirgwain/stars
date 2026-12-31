@@ -165,13 +165,23 @@ ClickPoint(hwnd, x, y, modifier := "", button := "Left", count := 1) {
     if hit != Integer(hwnd) && !DllCall("IsChild", "ptr", Integer(hwnd), "ptr", hit)
         throw Error("Click target is covered: " WinGetClass(hit) " " WinGetTitle(hit))
     try {
-        if modifier != "" {
+        if modifier = ""
+            MouseClick button, point[1], point[2], count, 0
+        else {
+            ; Under X11 every pointer move, even to the same place, makes Wine
+            ; release a modifier that only SendEvent pressed, so move first and
+            ; click without coordinates. A move also reports the position it
+            ; started from, which can put the pointer back; the second move
+            ; starts at the target.
+            Loop 2 {
+                MouseMove point[1], point[2], 0
+                Sleep 50
+            }
             SendEvent "{" modifier " down}"
             Sleep 50
-        }
-        MouseClick button, point[1], point[2], count, 0
-        if modifier != ""
+            MouseClick button, , , count
             Sleep 100
+        }
     } finally {
         if modifier != ""
             SendEvent "{" modifier " up}"
@@ -335,9 +345,7 @@ BeginTutorial() {
     WaitFor((s) => s["active"] = "1" && s["bold"] = "5", "first tutorial instruction", 30)
     state := ReadState()
     ConfigureWindows(state)
-    try CaptureDesktop(Artifacts "\screenshots\start.bmp")
-    catch Error as captureError
-        LogEvent("capture-error", captureError.Message)
+    Screenshot("start")
 }
 
 ; Generate asserts the current tasks passed before invoking the next turn.
@@ -874,7 +882,10 @@ DismissPopup() {
 
 ; ConfigureWindows positions the game and tutor on separate desktop surfaces.
 ConfigureWindows(state) {
-    WinMove 0, 0, 1280, 960, Integer(state["hwnd.frame"])
-    WinMove 1282, 20, , , Integer(state["hwnd.tutor"])
+    ; Wine's null display is fixed at 1024x768, so fill it and leave the tutor,
+    ; which is only read, beyond its edge.
+    width := ShowDisplay ? 1280 : 1024, height := ShowDisplay ? 960 : 768
+    WinMove 0, 0, width, height, Integer(state["hwnd.frame"])
+    WinMove width + 2, 20, , , Integer(state["hwnd.tutor"])
     Sleep 100
 }

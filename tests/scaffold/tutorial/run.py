@@ -127,6 +127,8 @@ def main():
     parser.add_argument("--until-year", type=int, choices=range(2400, 2438), help="Stop at a year for development; never reports a full pass")
     parser.add_argument("--scenario", choices=["walkthrough", "reject-generate"], default="walkthrough")
     parser.add_argument("--keep-game-on-failure", action="store_true", help="Keep the isolated game open for debugging a failed action")
+    parser.add_argument("--show", action="store_true",
+                        help="Show the game on the display and save screenshots; it takes over the mouse and keyboard")
     parser.add_argument("--continue-run", type=Path, help="Attach to a retained live game; always reports partial rather than a full pass")
     args = parser.parse_args()
     if args.timeout <= 0:
@@ -143,6 +145,8 @@ def main():
         prefix = Path(prefix_path)
         if not prefix.is_dir():
             parser.error(f"Retained Wine prefix is missing: {prefix}; /tmp may have been cleared")
+        # The retained prefix already chose its display.
+        args.show = previous_metadata.get("show", True)
     if args.continue_run and args.scenario != "walkthrough":
         parser.error("Live continuation is only available for the walkthrough")
     for command in ("wine", "wineboot", "winepath", "wineserver"):
@@ -182,17 +186,27 @@ def main():
             """convert translates one staged path using the isolated run environment."""
             return subprocess.check_output(["winepath", "-w", str(path)], env=environment, text=True, stderr=log).strip()
         if not args.continue_run:
-            for key, value, data in [(r"HKCU\Software\Wine\Explorer", "Desktop", "StarsTutorial"),
-                                     (r"HKCU\Software\Wine\Explorer\Desktops", "StarsTutorial", "1600x1200")]:
+            if args.show:
+                settings = [(r"HKCU\Software\Wine\Explorer", "Desktop", "StarsTutorial"),
+                            (r"HKCU\Software\Wine\Explorer\Desktops", "StarsTutorial", "1600x1200")]
+            else:
+                # Wine's null driver opens no windows and keeps input inside
+                # Wine. Virtual desktops don't work with it.
+                settings = [(r"HKCU\Software\Wine\Drivers", "Graphics", "null")]
+            for key, value, data in settings:
                 subprocess.run(["wine", "reg", "add", key, "/v", value, "/d", data, "/f"],
                                env=environment, stdout=log, stderr=log, check=True, timeout=30)
+            # Wine chooses its display once per session, so start a new one.
+            subprocess.run(["wineserver", "-k"], env=environment, stdout=log, stderr=log, timeout=15, check=False)
         command = ["wine", str(interpreter), "/ErrorStdOut",
                    convert(stage / "tutorial.ahk"), convert(stage), convert(run),
-                   str(args.until_year or 2437), args.scenario, str(int(bool(args.continue_run))), str(int(args.keep_game_on_failure))]
+                   str(args.until_year or 2437), args.scenario, str(int(bool(args.continue_run))), str(int(args.keep_game_on_failure)),
+                   str(int(args.show))]
         metadata = {"ahk": AHK_VERSION, "wine": subprocess.check_output(["wine", "--version"], text=True).strip(),
                     "build_preset": (previous_metadata.get("build_preset") if args.continue_run
                                      else args.build_preset if args.exe is None else None),
                     "wine_prefix": str(prefix),
+                    "show": args.show,
                     "executable_sha256": (previous_metadata["executable_sha256"]
                                           if args.continue_run else hashlib.sha256(executable.read_bytes()).hexdigest()),
                     "scenario": args.scenario, "until_year": args.until_year, "started": time.time(),

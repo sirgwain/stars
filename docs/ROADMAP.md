@@ -158,7 +158,7 @@ are outside the game code and are not planned.
   blit) and the starbase and stargate indicators (a 5×5 `BLACKNESS`
   `PatBlt`, then a `PATCOPY` fill). Tracking it down needs screenshot
   capture in the tutorial runner. macOS Wine's GDI capture returns blank
-  images, so use another capture method or a Linux/Xvfb run.
+  images, so use another capture method or a Linux/Xvfb run with `--show`.
 - **Mouse wheel and panning:** the wheel zooms the scanner at the cursor,
   scrolls the report tables and goes to the window under the cursor, and
   left-drag pans the scanner (done). Still to do: the wheel stepping

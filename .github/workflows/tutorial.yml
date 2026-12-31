@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 45
     env:
       # A new Wine 11 prefix offers to install Wine Mono and Gecko, which
-      # waits for an answer under Xvfb; the game needs neither.
+      # waits for an answer nobody can give; the game needs neither.
       WINEDLLOVERRIDES: 'mscoree,mshtml='
     steps:
       - name: Check out repository
@@ -25,26 +25,23 @@ jobs:
         with:
           persist-credentials: false
 
-      # WineHQ's current stable Wine, not Ubuntu 24.04's 9.0: under Wine 9.0
-      # the shift-click after the QuikLoad popup menu (2406, page 21) adds no
-      # waypoint, before the host split too. The tutorial passes under Wine 11.
-      - name: Install Wine, MinGW and virtual display
+      # WineHQ's current stable Wine, not Ubuntu 24.04's 9.0, to match the
+      # Wine 11 used for local runs.
+      - name: Install Wine and MinGW
         run: |
           sudo dpkg --add-architecture i386
           sudo mkdir -pm755 /etc/apt/keyrings
           sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
           sudo wget -qNP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
-          sudo apt-get update
-          sudo apt-get install -y --install-recommends winehq-stable
-          sudo apt-get install -y gcc-mingw-w64-x86-64 cmake ninja-build python3-yaml xvfb xauth
+          .github/apt-install.sh winehq-stable gcc-mingw-w64-x86-64 cmake ninja-build python3-yaml
           wine --version
 
       - name: Walk every tutorial year
-        run: xvfb-run -a -s '-screen 0 1600x1200x24' make tutorial TUTORIAL_ARGS='--build-preset mingw-release'
+        run: make tutorial TUTORIAL_ARGS='--build-preset mingw-release'
 
       - name: Check unfinished turn rejection
         if: success() || failure()
-        run: xvfb-run -a -s '-screen 0 1600x1200x24' make tutorial-reject TUTORIAL_ARGS='--build-preset mingw-release'
+        run: make tutorial-reject TUTORIAL_ARGS='--build-preset mingw-release'
 
       - name: Retain diagnostic reports
         if: always()
@@ -61,6 +58,5 @@ jobs:
             dist/scaffold/tutorial/*/last-state.txt
             dist/scaffold/tutorial/*/windows.txt
             dist/scaffold/tutorial/*/wine.log
-            dist/scaffold/tutorial/*/screenshots/*
           if-no-files-found: warn
           retention-days: 30
